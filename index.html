@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cronograma de Tareas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .progress-info {
+            background: #ecf0f1;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 3px solid #3498db;
+        }
+        
+        .progress-bar {
+            background: #bdc3c7;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            height: 100%;
+            width: 90%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+        
+        .progress-fill::after {
+            content: "90%";
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-weight: bold;
+            font-size: 12px;
+        }
+        
+        .timeline {
+            padding: 40px 20px;
+        }
+        
+        .timeline-item {
+            display: flex;
+            margin-bottom: 30px;
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: -30px;
+            width: 2px;
+            background: #ecf0f1;
+        }
+        
+        .timeline-item:last-child::before {
+            bottom: 0;
+        }
+        
+        .timeline-date {
+            min-width: 150px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: white;
+            margin-right: 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .date-hoy { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+        .date-agosto { background: linear-gradient(135deg, #f39c12, #e67e22); }
+        .date-septiembre { background: linear-gradient(135deg, #9b59b6, #8e44ad); }
+        .date-mensual { background: linear-gradient(135deg, #3498db, #2980b9); }
+        .date-pendiente { background: linear-gradient(135deg, #95a5a6, #7f8c8d); }
+        .date-completado { background: linear-gradient(135deg, #27ae60, #229954); }
+        
+        .timeline-content {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 4px solid #3498db;
+        }
+        
+        .task-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .task-description {
+            color: #7f8c8d;
+            line-height: 1.6;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .status-completado {
+            background: #d5f4e6;
+            color: #27ae60;
+        }
+        
+        .status-pendiente {
+            background: #fdeaa7;
+            color: #f39c12;
+        }
+        
+        .status-urgente {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+        
+        .icon {
+            display: inline-block;
+            margin-right: 8px;
+            font-size: 1.1em;
+        }
+        
+        @media (max-width: 768px) {
+            .timeline-item {
+                flex-direction: column;
+            }
+            
+            .timeline-date {
+                margin-right: 0;
+                margin-bottom: 10px;
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Cronograma de Tareas</h1>
+            <p>Seguimiento y planificación de actividades</p>
+        </div>
+        
+        <div class="progress-info">
+            <h3>📊 Progreso General del Plan de Trabajo</h3>
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            <p><strong>Estado actual: 90% de cumplimiento</strong></p>
+        </div>
+        
+        <div class="timeline">
+            
+            <!-- Tareas HOY -->
+            <div class="timeline-item">
+                <div class="timeline-date date-hoy">
+                    🔥 HOY<br>8 Agosto
+                </div>
+                <div class="timeline-content">
+                    <div class="task-title">
+                        <span class="icon">⏰</span>Carga de Cronograma SharePoint
+                    </div>
+                    <div class="task-description">
+                        Cargar cronograma de pausas activas en SharePoint y actualizar carpeta de plan de trabajo y capacitación
+                    </div>
+                    <div class="status-badge status-urgente">URGENTE - HOY</div>
+                </div>
+            </div>
+            
+            <!-- Tareas Agosto -->
+            <div class="timeline-item">
+                <div class="timeline-date date-agosto">
+                    📅 14-15<br>Agosto
+                </div>
+                <div class="timeline-content">
+                    <div class="task-title">
+                        <span class="icon">🛡️</span>Política de Seguridad y Salud Laboral
+                    </div>
+                    <div class="task-description">
+                        Implementar política de seguridad y salud en el trabajo programada para mediados de agosto
+                    </div>
+                    <div class="status-badge status-pendiente">PENDIENTE</div>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-date date-agosto">
+                    📅 16<br>Agosto
+                </div>
+                <div class="timeline-content">
+                    <div class="task-title">
+                        <span class="icon">🚭</span>Actualización Política Alcohol y Drogas
+                    </div>
+                    <div class="task-description">
+                        Actualizar política de alcohol y drogas con enfoque en vapeadores según normativa vigente
+                    </div>
+                    <div class="status-badge status-pendiente">PENDIENTE</div>
+                </div>
+            </div>
+            
+            <!-- Tareas Septiembre -->
+            <div class="timeline-item">
+                <div class="timeline-date date-septiembre">
+                    📅 Septiembre
+                </div>
+                <div class="timeline-content">
+                    <div class="task-title">
+                        <span class="icon">🚨</span>Plan de Emergencia Medellín y Bogotá
+                    </div>
+                    <div class="task-description">
+                        Actualizar y revisar planes de emergencia para las sedes de Medellín y Bogotá
+                    </div>
+                    <div class="status-badge status-pendiente">PROGRAMADO</div>
+                </div>
+            </div>
+            
+            <!-- Tareas en Proceso -->
+            <div class="timeline-item">
+                <div class="timeline-date date-pendiente">
+                    ⏳ En Proceso
+                </div>
+                <div class="timeline-content">
+                    <div class="task-title">
+                        <span class="icon">🏭</span>Revisión Soportes de Inducción
+                    </div>
+                    <div class="task-description">
+                        Revisar y actualizar soportes de inducción y reinducción - pendiente coordinación con LINDA
+                    </div>
+                    <div class="status-badge status-pendiente">EN REVISIÓN</div>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-date date-pendiente">
+                    📚 Pendiente
+                </div>
+                <div class="timeline-content">
+                    <div class="task-title">
+                        <span class="icon">🎓</span>Capacitaciones Brigada ARL
+                    </div>
+                    <div class="task-description">
+                        Capacitaciones para brigada de vacaciones de la asesora de ARL. Regreso programado en dos semanas
+                    </div>
+                    <div class="status-badge status-pendiente">ESPERANDO REGRESO</div>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-date date-pendiente">
+                    📋 Pendiente
+                </div>
+                <div class="timeline-content">
+                    <div class="task-title">
+                        <span class="icon">🏥</span>Diagnóstico Dolores Musculares
+                    </div>
+                    <div class="task-description">
+                        Plan de trabajo para requerir diagnóstico e informes de reportes de dolores musculares en la población
+                    </div>
+                    <div class="status-badge status-pendiente">PENDIENTE FECHA</div>
+                </div>
+            </div>
+            
+            <div class="timeline-item">
+                <div class="timeline-date date-pendiente">
+                    📁 Pendiente
+                </div>
+                <div class="timeline-content">
+                    <div class="task-title">
+                        <span class="icon">📊</span>Sistema de Gestión Documental SST
+                    </div>
+                    <div class="task-description">
+                        Sistema de Gestión documental SST pendiente para implementación y certificación ISO 9001
+                    </div>
+                    <div class="status-badge status-pendiente">ESPERANDO ORGANIZACIÓN</div>
+                </div>
+            </div>
+            
+            <!-- Tareas Mensuales -->
+            <div class="timeline-item">
+                <div class="timeline-date date-mensual">
+                    🔄 Día 29<br>Mensual
+                </div>
+                <div class="timeline-content">
+                    <div class="task-title">
+                        <span class="icon">📋</span>Reuniones de Revisión Mensual
+                    </div>
+                    <div class="task-description">
+                        Reuniones programadas cada día 29 de cada mes para revisar tareas ejecutadas y planificar siguientes actividades
+                    </div>
+                    <div class="status-badge status-pendiente">RECURRENTE</div>
+                </div>
+            </div>
+            
+            <!-- Reuniones Agendadas -->
+            <div class="timeline-item">
+                <div class="timeline-date date-pendiente">
+                    📅 Por Agendar
+                </div>
+                <div class="timeline-content">
+                    <div class="task-title">
+                        <span class="icon">🤝</span>Reuniones COPASST y COCOLA
+                    </div>
+                    <div class="task-description">
+                        Agendar fechas para reuniones de COPASST y COCOLA. Pendiente envío de enlaces de invitación
+                    </div>
+                    <div class="status-badge status-pendiente">PENDIENTE LINKS</div>
+                </div>
+            </div>
+            
+            <!-- Tarea Completada -->
+            <div class="timeline-item">
+                <div class="timeline-date date-completado">
+                    ✅ Completado
+                </div>
+                <div class="timeline-content">
+                    <div class="task-title">
+                        <span class="icon">📋</span>Informe Barranquilla
+                    </div>
+                    <div class="task-description">
+                        El informe de Barranquilla ha sido enviado exitosamente según lo programado
+                    </div>
+                    <div class="status-badge status-completado">COMPLETADO ✓</div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</body>
+</html>
